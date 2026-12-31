@@ -1,0 +1,281 @@
+# The one source for the threat model. scripts/render_docs.py builds the docs from it,
+# and tests/test_threat_model.py checks it against the validation suite.
+#
+# status: addressed = the hardened stack has a control, and a check in validation/ covers it
+#         open      = not addressed; the control field says what it would take
+
+threats:
+  # ---------- Spoofing ----------
+  - id: T01
+    stride: Spoofing
+    title: Stolen role credentials keep working for up to 12 hours
+    weakness: Role sessions can last 12 hours
+    control: Sessions end after 1 hour
+    risk: medium
+    status: addressed
+    csf: [PR.AA-01, PR.AA-05]
+    cis: []
+  - id: T02
+    stride: Spoofing
+    title: A leaked pre-signed link lets a stranger act as the person who signed it
+    weakness: Nothing limits how long a link works beyond the expiry its signer picked
+    control: Bucket policy refuses signatures older than 10 minutes
+    risk: medium
+    status: addressed
+    csf: [PR.AA-05]
+    cis: []
+
+  # ---------- Tampering ----------
+  - id: T03
+    stride: Tampering
+    title: An overwritten file cannot be recovered
+    weakness: Versioning is off
+    control: Versioning keeps the replaced file for 90 days
+    risk: high
+    status: addressed
+    csf: [PR.DS-01, PR.DS-11, RC.RP-05]
+    cis: []
+  - id: T04
+    stride: Tampering
+    title: A role changes files it has no reason to touch
+    weakness: The app and the analyst both have s3:* on the bucket
+    control: The app can write only to uploads/, and the analyst cannot write
+    risk: high
+    status: addressed
+    csf: [PR.AA-05]
+    cis: []
+  - id: T05
+    stride: Tampering
+    title: A compromised app switches off recovery before doing damage
+    weakness: s3:* includes the versioning and lifecycle settings
+    control: Workload roles have no permission to change bucket settings
+    risk: high
+    status: addressed
+    csf: [PR.AA-05, PR.PS-01]
+    cis: []
+  - id: T06
+    stride: Tampering
+    title: Someone uploads a malicious file that a person or system later opens
+    weakness: Uploads are not scanned
+    control: Would need malware scanning on upload, such as GuardDuty Malware Protection for S3
+    risk: medium
+    status: open
+    csf: [DE.CM-09]
+    cis: []
+
+  # ---------- Repudiation ----------
+  - id: T07
+    stride: Repudiation
+    title: Data is copied out and nobody can tell what was read, or by whom
+    weakness: Object reads are not logged
+    control: CloudTrail data events record every object read
+    risk: high
+    status: addressed
+    csf: [PR.PS-04]
+    cis: ["3.9"]
+  - id: T08
+    stride: Repudiation
+    title: Someone who changed or deleted a file can deny it
+    weakness: Object writes and deletes are not logged
+    control: CloudTrail data events record every object write and delete
+    risk: medium
+    status: addressed
+    csf: [PR.PS-04]
+    cis: ["3.8"]
+  - id: T09
+    stride: Repudiation
+    title: Changes to bucket settings leave no lasting, trustworthy record
+    weakness: No trail, so account events are kept for only 90 days and only in event history
+    control: Trail in every Region with file validation, writing to a separate encrypted bucket that the workload roles cannot use
+    risk: medium
+    status: addressed
+    csf: [PR.PS-04, PR.DS-01]
+    cis: ["3.1", "3.2", "3.5"]
+
+  # ---------- Information disclosure ----------
+  - id: T10
+    stride: Information disclosure
+    title: Anyone on the internet downloads customer files
+    weakness: The bucket policy allows public reads
+    control: No public policy, and Block Public Access is on
+    risk: high
+    status: addressed
+    csf: [PR.AA-05, PR.DS-01]
+    cis: ["2.1.4"]
+  - id: T11
+    stride: Information disclosure
+    title: Anyone on the internet lists the bucket to find files worth taking
+    weakness: The bucket policy allows public listing
+    control: No public policy, and Block Public Access is on
+    risk: high
+    status: addressed
+    csf: [PR.AA-05]
+    cis: ["2.1.4"]
+  - id: T12
+    stride: Information disclosure
+    title: A single upload is made public without touching the bucket policy
+    weakness: Object ACLs are enabled
+    control: ACLs are disabled (BucketOwnerEnforced)
+    risk: high
+    status: addressed
+    csf: [PR.AA-05, PR.PS-01]
+    cis: ["2.1.4"]
+  - id: T13
+    stride: Information disclosure
+    title: A later mistake makes the bucket public again
+    weakness: Block Public Access is off, so nothing stops a public policy
+    control: Block Public Access rejects public policies, even from an administrator
+    risk: high
+    status: addressed
+    csf: [PR.PS-01, PR.AA-05]
+    cis: ["2.1.4"]
+  - id: T14
+    stride: Information disclosure
+    title: Someone on the network path reads or alters files in transit
+    weakness: The bucket accepts plain HTTP
+    control: Bucket policy refuses anything but HTTPS
+    risk: medium
+    status: addressed
+    csf: [PR.DS-02]
+    cis: ["2.1.1"]
+  - id: T15
+    stride: Information disclosure
+    title: The analyst reads customer records that the job does not need
+    weakness: The analyst has s3:* on the whole bucket
+    control: The analyst can read only reports/
+    risk: medium
+    status: addressed
+    csf: [PR.AA-05]
+    cis: []
+  - id: T16
+    stride: Information disclosure
+    title: S3 read permission alone is enough to read the contents
+    weakness: AWS manages the key, so there is no separate permission or off switch for it
+    control: Customer-managed KMS key with yearly rotation, usable only through S3 and only by roles that need it
+    risk: medium
+    status: addressed
+    csf: [PR.DS-01, PR.AA-05]
+    cis: ["3.6"]
+  - id: T17
+    stride: Information disclosure
+    title: Files are stored under a key the organization does not control
+    weakness: Uploads can choose their own encryption
+    control: Bucket policy refuses any encryption except the approved key
+    risk: low
+    status: addressed
+    csf: [PR.DS-01, PR.PS-01]
+    cis: []
+  - id: T18
+    stride: Information disclosure
+    title: Someone with valid access copies the data to an outside account
+    weakness: Nothing limits where permitted readers can send data
+    control: Would need a VPC endpoint policy and organization-level limits. CloudTrail records the reads but does not stop them
+    risk: high
+    status: open
+    csf: [PR.DS-01, PR.IR-01]
+    cis: []
+
+  # ---------- Denial of service ----------
+  - id: T19
+    stride: Denial of service
+    title: A compromised app permanently deletes files
+    weakness: Deletes are final, and the app has s3:*
+    control: Deletes are reversible, and the app cannot remove old versions
+    risk: high
+    status: addressed
+    csf: [PR.DS-11, PR.AA-05, RC.RP-05]
+    cis: []
+  - id: T20
+    stride: Denial of service
+    title: Ransomware re-encrypts files with a key only the attacker has
+    weakness: The bucket accepts customer-provided keys (SSE-C)
+    control: SSE-C is blocked in the encryption settings and in the bucket policy
+    risk: high
+    status: addressed
+    csf: [PR.DS-01, PR.PS-01]
+    cis: []
+  - id: T21
+    stride: Denial of service
+    title: Unfinished uploads and old versions pile up until cost forces a shutdown
+    weakness: No lifecycle rules
+    control: Unfinished uploads are removed after 7 days and old versions after 90
+    risk: low
+    status: addressed
+    csf: [PR.PS-01, ID.AM-08]
+    cis: []
+  - id: T22
+    stride: Denial of service
+    title: A compromised administrator deletes every version of every file
+    weakness: No second factor or lock protects versions from an administrator
+    control: Would need MFA Delete, which only the root user can turn on, or Object Lock
+    risk: high
+    status: open
+    csf: [PR.DS-11, PR.AA-03]
+    cis: ["2.1.2"]
+  - id: T23
+    stride: Denial of service
+    title: A Region outage makes the only copy unavailable
+    weakness: The data is in one Region
+    control: Would need replication to a second Region
+    risk: low
+    status: open
+    csf: [PR.DS-11, PR.IR-03]
+    cis: []
+
+  # ---------- Elevation of privilege ----------
+  - id: T24
+    stride: Elevation of privilege
+    title: One compromised role is used to become another
+    weakness: The roles trust the whole account, and the app and analyst can assume roles
+    control: Roles trust one named operator, and no workload role can assume another
+    risk: high
+    status: addressed
+    csf: [PR.AA-05]
+    cis: []
+  - id: T25
+    stride: Elevation of privilege
+    title: The app rewrites the bucket policy to grant itself or others more access
+    weakness: s3:* includes the bucket policy
+    control: Workload roles have no permission to change the bucket policy
+    risk: high
+    status: addressed
+    csf: [PR.AA-05, PR.PS-01]
+    cis: []
+  - id: T26
+    stride: Elevation of privilege
+    title: An outside uploader keeps control of files inside the bucket
+    weakness: Files belong to whoever uploaded them (ObjectWriter)
+    control: The bucket owner owns every file (BucketOwnerEnforced)
+    risk: low
+    status: addressed
+    csf: [PR.AA-05]
+    cis: []
+
+# Shortened from NIST CSWP 29 (CSF 2.0, February 26, 2024).
+csf:
+  ID.AM-08: Data and systems are managed throughout their life cycles
+  PR.AA-01: Identities and credentials are managed
+  PR.AA-03: Users, services and hardware are authenticated
+  PR.AA-05: Access permissions are defined, enforced and reviewed, with least privilege and separation of duties
+  PR.DS-01: Data at rest is protected
+  PR.DS-02: Data in transit is protected
+  PR.DS-11: Backups are created, protected, maintained and tested
+  PR.PS-01: Configuration management practices are applied
+  PR.PS-04: Log records are generated and made available for monitoring
+  PR.IR-01: Networks and environments are protected from unauthorized access
+  PR.IR-03: Mechanisms achieve resilience in normal and adverse situations
+  DE.CM-09: Computing hardware, software and their data are monitored
+  RC.RP-05: The integrity of restored assets is verified
+
+# CIS AWS Foundations Benchmark v5.0.0, numbered as in the AWS Security Hub mapping.
+cis:
+  "2.1.1": {title: S3 buckets refuse plain HTTP, met: "yes"}
+  "2.1.2": {title: MFA Delete is on, met: "no", note: Only the root user can turn it on}
+  "2.1.4": {title: Block Public Access is on, met: partly, note: On for both buckets. The account-wide setting is left alone}
+  "3.1": {title: CloudTrail is on in every Region, met: "yes"}
+  "3.2": {title: Log file validation is on, met: "yes"}
+  "3.4": {title: The CloudTrail bucket has access logging, met: "no", note: Would need a third bucket}
+  "3.5": {title: CloudTrail logs are encrypted with a KMS key, met: "yes"}
+  "3.6": {title: Customer-managed keys rotate, met: "yes"}
+  "3.8": {title: Object writes are logged, met: partly, note: The data bucket only}
+  "3.9": {title: Object reads are logged, met: partly, note: The data bucket only}

@@ -1,0 +1,27 @@
+[project]
+name = "s3-hardening"
+version = "0.1.0"
+description = "Threat model, hardening and live validation of an AWS S3 bucket"
+readme = "README.md"
+requires-python = ">=3.12"
+# The crt extra lets boto3 use the short-lived credentials from `aws login`.
+dependencies = ["boto3[crt]>=1.45", "pyyaml>=6.0"]
+
+[dependency-groups]
+dev = ["pytest>=8.3", "ruff>=0.8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+markers = ["threat(id): the threat in threats.yaml that this check covers"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]

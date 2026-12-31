@@ -1,0 +1,38 @@
+{
+  "finished": "2026-12-31T23:29:49+00:00",
+  "checks": [
+    {
+      "threat": "T07",
+      "check": "test_reads_are_recorded",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Trails that record object requests",
+          "answer": "0"
+        }
+      ]
+    },
+    {
+      "threat": "T08",
+      "check": "test_changes_are_recorded",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Trails that record object requests",
+          "answer": "0"
+        }
+      ]
+    },
+    {
+      "threat": "T09",
+      "check": "test_settings_changes_are_recorded",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Trails in the account",
+          "answer": "0"
+        }
+      ]
+    }
+  ]
+}

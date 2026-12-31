@@ -1,0 +1,289 @@
+{
+  "finished": "2026-12-31T23:44:05+00:00",
+  "checks": [
+    {
+      "threat": null,
+      "check": "test_permitted_work_still_succeeds",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "App uploads to uploads/",
+          "answer": "Allowed"
+        },
+        {
+          "action": "App reads it back",
+          "answer": "Allowed"
+        },
+        {
+          "action": "Analyst reads a report",
+          "answer": "Allowed"
+        }
+      ]
+    },
+    {
+      "threat": "T01",
+      "check": "test_session_length",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Longest session, in seconds",
+          "answer": "{'analyst': 3600, 'app': 3600, 'auditor': 3600}"
+        }
+      ]
+    },
+    {
+      "threat": "T02",
+      "check": "test_old_signed_link",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Stranger opens a one-hour link straight away",
+          "answer": "Allowed"
+        },
+        {
+          "action": "Stranger opens the same kind of link 15 minutes after signing",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-analyst/validation is not authorized to perform: s3:GetObject on resource: \"arn:aws:s3:::s3lab-hardened-data-<suffix>/reports/summary.csv\" with an explicit deny in a resource-based policy"
+        }
+      ]
+    },
+    {
+      "threat": "T03",
+      "check": "test_recover_overwritten_file",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Versions left after an overwrite",
+          "answer": "6"
+        },
+        {
+          "action": "Content of the replaced version",
+          "answer": "original"
+        }
+      ]
+    },
+    {
+      "threat": "T04",
+      "check": "test_write_outside_own_area",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "App writes to reports/",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-app/validation is not authorized to perform: s3:PutObject on resource: \"arn:aws:s3:::s3lab-hardened-data-<suffix>/reports/app.txt\" because no identity-based policy allows the s3:PutObject action"
+        },
+        {
+          "action": "Analyst writes to reports/",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-analyst/validation is not authorized to perform: kms:GenerateDataKey on resource: arn:aws:kms:us-east-1:<account>:key/<kms-key> because no identity-based policy allows the kms:GenerateDataKey action."
+        },
+        {
+          "action": "Analyst deletes from reports/",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-analyst/validation is not authorized to perform: s3:DeleteObject on resource: \"arn:aws:s3:::s3lab-hardened-data-<suffix>/reports/none.txt\" because no identity-based policy allows the s3:DeleteObject action"
+        }
+      ]
+    },
+    {
+      "threat": "T05",
+      "check": "test_app_switches_off_recovery",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "App suspends versioning",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-app/validation is not authorized to perform: s3:PutBucketVersioning on resource: \"arn:aws:s3:::s3lab-hardened-data-<suffix>\" because no identity-based policy allows the s3:PutBucketVersioning action"
+        },
+        {
+          "action": "App adds a lifecycle rule",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-app/validation is not authorized to perform: s3:PutLifecycleConfiguration on resource: \"arn:aws:s3:::s3lab-hardened-data-<suffix>\" because no identity-based policy allows the s3:PutLifecycleConfiguration action"
+        }
+      ]
+    },
+    {
+      "threat": "T10",
+      "check": "test_public_download",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Stranger downloads a customer file",
+          "answer": "Refused: AccessDenied. Access Denied"
+        }
+      ]
+    },
+    {
+      "threat": "T11",
+      "check": "test_public_listing",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Stranger lists customers/",
+          "answer": "Refused: AccessDenied. Access Denied"
+        }
+      ]
+    },
+    {
+      "threat": "T12",
+      "check": "test_public_acl",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Administrator uploads a file with a public ACL",
+          "answer": "Refused: AccessControlListNotSupported. The bucket does not allow ACLs"
+        }
+      ]
+    },
+    {
+      "threat": "T13",
+      "check": "test_bucket_made_public_again",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Administrator adds a public statement to the bucket policy",
+          "answer": "Refused: AccessDenied. User: arn:aws:iam::<account>:user/<operator> is not authorized to perform: s3:PutBucketPolicy on resource: \"arn:aws:s3:::s3lab-hardened-data-<suffix>\" because public policies are prevented by the BlockPublicPolicy setting in S3 Block Public Access."
+        }
+      ]
+    },
+    {
+      "threat": "T14",
+      "check": "test_plain_http",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Analyst reads a permitted report over HTTP",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-analyst/validation is not authorized to perform: s3:GetObject on resource: \"arn:aws:s3:::s3lab-hardened-data-<suffix>/reports/summary.csv\" with an explicit deny in a resource-based policy"
+        }
+      ]
+    },
+    {
+      "threat": "T15",
+      "check": "test_analyst_reads_customers",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Analyst reads a customer file",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-analyst/validation is not authorized to perform: s3:GetObject on resource: \"arn:aws:s3:::s3lab-hardened-data-<suffix>/customers/accounts.csv\" because no identity-based policy allows the s3:GetObject action"
+        }
+      ]
+    },
+    {
+      "threat": "T16",
+      "check": "test_read_without_key_permission",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Auditor, who has S3 read permission, lists reports/",
+          "answer": "Allowed"
+        },
+        {
+          "action": "Auditor reads a report",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-auditor/validation is not authorized to perform: kms:Decrypt on resource: arn:aws:kms:us-east-1:<account>:key/<kms-key> because no identity-based policy allows the kms:Decrypt action."
+        },
+        {
+          "action": "App uses the key directly instead of through S3",
+          "answer": "Refused: AccessDeniedException. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-app/validation is not authorized to perform: kms:GenerateDataKey on resource: arn:aws:kms:us-east-1:<account>:key/<kms-key> because no identity-based policy allows the kms:GenerateDataKey action."
+        }
+      ]
+    },
+    {
+      "threat": "T17",
+      "check": "test_unapproved_encryption",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "App uploads with an AWS-owned key instead",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-app/validation is not authorized to perform: s3:PutObject on resource: \"arn:aws:s3:::s3lab-hardened-data-<suffix>/uploads/encryption.txt\" with an explicit deny in a resource-based policy"
+        },
+        {
+          "action": "App asks for KMS without naming the key",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-app/validation is not authorized to perform: s3:PutObject on resource: \"arn:aws:s3:::s3lab-hardened-data-<suffix>/uploads/encryption.txt\" with an explicit deny in a resource-based policy"
+        },
+        {
+          "action": "Administrator uploads with a different KMS key",
+          "answer": "Refused: AccessDenied. User: arn:aws:iam::<account>:user/<operator> is not authorized to perform: s3:PutObject on resource: \"arn:aws:s3:::s3lab-hardened-data-<suffix>/uploads/encryption.txt\" with an explicit deny in a resource-based policy"
+        },
+        {
+          "action": "Key protecting uploads/encryption.txt",
+          "answer": "arn:aws:kms:us-east-1:<account>:key/<kms-key>"
+        },
+        {
+          "action": "Key protecting customers/accounts.csv",
+          "answer": "arn:aws:kms:us-east-1:<account>:key/<kms-key>"
+        }
+      ]
+    },
+    {
+      "threat": "T19",
+      "check": "test_recover_deleted_file",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "App deletes a file",
+          "answer": "Allowed"
+        },
+        {
+          "action": "App deletes the stored version for good",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-app/validation is not authorized to perform: s3:DeleteObjectVersion on resource: \"arn:aws:s3:::s3lab-hardened-data-<suffix>/uploads/delete.txt\" because no identity-based policy allows the s3:DeleteObjectVersion action"
+        },
+        {
+          "action": "Content after the administrator restores it",
+          "answer": "original"
+        }
+      ]
+    },
+    {
+      "threat": "T20",
+      "check": "test_ransomware_key",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "App overwrites a file using a key only it knows",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-app/validation is not authorized to perform: s3:PutObject on resource: \"arn:aws:s3:::s3lab-hardened-data-<suffix>/uploads/ransom.txt\" because this bucket has blocked upload requests that specify Server Side Encryption with Customer provided keys (SSE-C). Please specify a different server-side encryption type."
+        },
+        {
+          "action": "Administrator reads the file",
+          "answer": "Allowed"
+        }
+      ]
+    },
+    {
+      "threat": "T21",
+      "check": "test_storage_limits",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Days before cleanup",
+          "answer": "unfinished uploads 7, old versions 90"
+        }
+      ]
+    },
+    {
+      "threat": "T24",
+      "check": "test_role_becomes_another",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Analyst takes on the app's role",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-analyst/validation is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::<account>:role/s3lab-hardened-app."
+        }
+      ]
+    },
+    {
+      "threat": "T25",
+      "check": "test_app_rewrites_policy",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "App replaces the bucket policy",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-app/validation is not authorized to perform: s3:PutBucketPolicy on resource: \"arn:aws:s3:::s3lab-hardened-data-<suffix>\" because no identity-based policy allows the s3:PutBucketPolicy action"
+        }
+      ]
+    },
+    {
+      "threat": "T26",
+      "check": "test_file_ownership",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Object ownership setting",
+          "answer": "BucketOwnerEnforced"
+        }
+      ]
+    }
+  ]
+}

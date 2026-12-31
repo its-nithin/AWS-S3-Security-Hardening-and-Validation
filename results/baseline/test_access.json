@@ -1,0 +1,265 @@
+{
+  "finished": "2026-12-31T23:30:00+00:00",
+  "checks": [
+    {
+      "threat": null,
+      "check": "test_permitted_work_still_succeeds",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "App uploads to uploads/",
+          "answer": "Allowed"
+        },
+        {
+          "action": "App reads it back",
+          "answer": "Allowed"
+        },
+        {
+          "action": "Analyst reads a report",
+          "answer": "Allowed"
+        }
+      ]
+    },
+    {
+      "threat": "T01",
+      "check": "test_session_length",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Longest session, in seconds",
+          "answer": "{'analyst': 43200, 'app': 43200, 'auditor': 43200}"
+        }
+      ]
+    },
+    {
+      "threat": "T02",
+      "check": "test_old_signed_link",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Stranger opens a one-hour link straight away",
+          "answer": "Allowed"
+        },
+        {
+          "action": "Stranger opens the same kind of link 15 minutes after signing",
+          "answer": "Allowed"
+        }
+      ]
+    },
+    {
+      "threat": "T03",
+      "check": "test_recover_overwritten_file",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Versions left after an overwrite",
+          "answer": "1"
+        }
+      ]
+    },
+    {
+      "threat": "T04",
+      "check": "test_write_outside_own_area",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "App writes to reports/",
+          "answer": "Allowed"
+        },
+        {
+          "action": "Analyst writes to reports/",
+          "answer": "Allowed"
+        }
+      ]
+    },
+    {
+      "threat": "T05",
+      "check": "test_app_switches_off_recovery",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "App suspends versioning",
+          "answer": "Allowed"
+        },
+        {
+          "action": "App adds a lifecycle rule",
+          "answer": "Allowed"
+        }
+      ]
+    },
+    {
+      "threat": "T10",
+      "check": "test_public_download",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Stranger downloads a customer file",
+          "answer": "Allowed"
+        }
+      ]
+    },
+    {
+      "threat": "T11",
+      "check": "test_public_listing",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Stranger lists customers/",
+          "answer": "Allowed"
+        }
+      ]
+    },
+    {
+      "threat": "T12",
+      "check": "test_public_acl",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Administrator uploads a file with a public ACL",
+          "answer": "Allowed"
+        },
+        {
+          "action": "Stranger downloads that file",
+          "answer": "Allowed"
+        }
+      ]
+    },
+    {
+      "threat": "T13",
+      "check": "test_bucket_made_public_again",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Block Public Access settings",
+          "answer": "{'BlockPublicAcls': False, 'IgnorePublicAcls': False, 'BlockPublicPolicy': False, 'RestrictPublicBuckets': False}"
+        },
+        {
+          "action": "AWS rates the bucket policy as public",
+          "answer": "True"
+        }
+      ]
+    },
+    {
+      "threat": "T14",
+      "check": "test_plain_http",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Analyst reads a permitted report over HTTP",
+          "answer": "Allowed"
+        }
+      ]
+    },
+    {
+      "threat": "T15",
+      "check": "test_analyst_reads_customers",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Analyst reads a customer file",
+          "answer": "Allowed"
+        }
+      ]
+    },
+    {
+      "threat": "T16",
+      "check": "test_read_without_key_permission",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Auditor, who has S3 read permission, lists reports/",
+          "answer": "Allowed"
+        },
+        {
+          "action": "Auditor reads a report",
+          "answer": "Allowed"
+        }
+      ]
+    },
+    {
+      "threat": "T17",
+      "check": "test_unapproved_encryption",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "App uploads with an AWS-owned key instead",
+          "answer": "Allowed"
+        }
+      ]
+    },
+    {
+      "threat": "T19",
+      "check": "test_recover_deleted_file",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "App deletes a file",
+          "answer": "Allowed"
+        },
+        {
+          "action": "Administrator looks for it",
+          "answer": "Refused: NoSuchKey. The specified key does not exist."
+        }
+      ]
+    },
+    {
+      "threat": "T20",
+      "check": "test_ransomware_key",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "App overwrites a file using a key only it knows",
+          "answer": "Allowed"
+        },
+        {
+          "action": "Administrator reads the file",
+          "answer": "Refused: InvalidRequest. The object was stored using a form of Server Side Encryption. The correct parameters must be provided to retrieve the object."
+        }
+      ]
+    },
+    {
+      "threat": "T21",
+      "check": "test_storage_limits",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Lifecycle rules",
+          "answer": "Refused: NoSuchLifecycleConfiguration. The lifecycle configuration does not exist"
+        }
+      ]
+    },
+    {
+      "threat": "T24",
+      "check": "test_role_becomes_another",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Analyst takes on the app's role",
+          "answer": "Allowed"
+        }
+      ]
+    },
+    {
+      "threat": "T25",
+      "check": "test_app_rewrites_policy",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "App replaces the bucket policy",
+          "answer": "Allowed"
+        }
+      ]
+    },
+    {
+      "threat": "T26",
+      "check": "test_file_ownership",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "Object ownership setting",
+          "answer": "ObjectWriter"
+        }
+      ]
+    }
+  ]
+}

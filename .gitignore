@@ -1,0 +1,15 @@
+# Terraform state holds account IDs and resource names
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+crash.log
+
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+.claude/
+.vscode/

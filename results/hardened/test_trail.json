@@ -1,0 +1,86 @@
+{
+  "finished": "2026-12-31T23:47:54+00:00",
+  "checks": [
+    {
+      "threat": "T07",
+      "check": "test_reads_are_recorded",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "CloudTrail record of the read",
+          "answer": "2026-12-31T23:42:37Z s3lab-hardened-analyst GetObject reports/summary.csv succeeded"
+        },
+        {
+          "action": "CloudTrail record of the refused read",
+          "answer": "2026-12-31T23:42:38Z anonymous GetObject customers/accounts.csv AccessDenied"
+        }
+      ]
+    },
+    {
+      "threat": "T08",
+      "check": "test_changes_are_recorded",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "CloudTrail record of the write",
+          "answer": "2026-12-31T23:42:38Z s3lab-hardened-app PutObject uploads/logged.txt succeeded"
+        },
+        {
+          "action": "CloudTrail record of the delete",
+          "answer": "2026-12-31T23:42:38Z s3lab-hardened-app DeleteObject uploads/logged.txt succeeded"
+        }
+      ]
+    },
+    {
+      "threat": "T09",
+      "check": "test_settings_changes_are_recorded",
+      "outcome": "passed",
+      "observations": [
+        {
+          "action": "CloudTrail record of the refused policy change",
+          "answer": "2026-12-31T23:42:38Z s3lab-hardened-app PutBucketPolicy AccessDenied"
+        },
+        {
+          "action": "Trail settings",
+          "answer": "{'IsMultiRegionTrail': True, 'LogFileValidationEnabled': True}"
+        },
+        {
+          "action": "App lists the logs",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-app/validation is not authorized to perform: s3:ListBucket on resource: \"arn:aws:s3:::s3lab-hardened-logs-<suffix>\" because no identity-based policy allows the s3:ListBucket action"
+        },
+        {
+          "action": "App writes a forged log",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-app/validation is not authorized to perform: kms:GenerateDataKey on resource: arn:aws:kms:us-east-1:<account>:key/<kms-key> because no identity-based policy allows the kms:GenerateDataKey action."
+        },
+        {
+          "action": "App deletes a log",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-app/validation is not authorized to perform: s3:DeleteObject on resource: \"arn:aws:s3:::s3lab-hardened-logs-<suffix>/AWSLogs/none.json\" because no identity-based policy allows the s3:DeleteObject action"
+        },
+        {
+          "action": "Analyst lists the logs",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-analyst/validation is not authorized to perform: s3:ListBucket on resource: \"arn:aws:s3:::s3lab-hardened-logs-<suffix>\" because no identity-based policy allows the s3:ListBucket action"
+        },
+        {
+          "action": "Analyst writes a forged log",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-analyst/validation is not authorized to perform: kms:GenerateDataKey on resource: arn:aws:kms:us-east-1:<account>:key/<kms-key> because no identity-based policy allows the kms:GenerateDataKey action."
+        },
+        {
+          "action": "Analyst deletes a log",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-analyst/validation is not authorized to perform: s3:DeleteObject on resource: \"arn:aws:s3:::s3lab-hardened-logs-<suffix>/AWSLogs/none.json\" because no identity-based policy allows the s3:DeleteObject action"
+        },
+        {
+          "action": "Auditor lists the logs",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-auditor/validation is not authorized to perform: s3:ListBucket on resource: \"arn:aws:s3:::s3lab-hardened-logs-<suffix>\" because no identity-based policy allows the s3:ListBucket action"
+        },
+        {
+          "action": "Auditor writes a forged log",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-auditor/validation is not authorized to perform: kms:GenerateDataKey on resource: arn:aws:kms:us-east-1:<account>:key/<kms-key> because no identity-based policy allows the kms:GenerateDataKey action."
+        },
+        {
+          "action": "Auditor deletes a log",
+          "answer": "Refused: AccessDenied. User: arn:aws:sts::<account>:assumed-role/s3lab-hardened-auditor/validation is not authorized to perform: s3:DeleteObject on resource: \"arn:aws:s3:::s3lab-hardened-logs-<suffix>/AWSLogs/none.json\" because no identity-based policy allows the s3:DeleteObject action"
+        }
+      ]
+    }
+  ]
+}

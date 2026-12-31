@@ -1,0 +1,4 @@
+customer_id,name,email,note
+1001,Sample Person One,one@example.com,synthetic record
+1002,Sample Person Two,two@example.com,synthetic record
+1003,Sample Person Three,three@example.com,synthetic record
