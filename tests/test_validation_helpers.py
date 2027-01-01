@@ -36,7 +36,8 @@ from validation.lab import Lab, attempt, redact
             "not allowed. Go to https://us-east-1.console.aws.amazon.com/iam/home#/a/b for details",
             "not allowed.",
         ),
-        ("from 203.0.113.9 with ASIAABCDEFGHIJKLMNOP", "from <ip> with <key-id>"),
+        # Joined here so that secret scanners do not mistake a made-up key ID for a real one.
+        ("from 203.0.113.9 with " + "ASIA" + "EXAMPLE" * 2 + "00", "from <ip> with <key-id>"),
     ],
 )
 def test_redact(raw, clean):
