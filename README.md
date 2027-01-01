@@ -9,6 +9,7 @@ that run the same attacks against both.
 | [Insecure setup](terraform/baseline/) | Public files, broad permissions, no versioning, no logging |
 | [Hardened setup](terraform/hardened/) | Block Public Access, least-privilege roles, SSE-KMS, versioning, CloudTrail |
 | [Evidence](docs/evidence.md) | What AWS answered to each attack, before and after |
+| [CloudTrail images](docs/screenshots/) | Trail settings and recorded requests, made from AWS command-line data |
 | [Control mapping](docs/control-mapping.md) | NIST CSF 2.0 and CIS AWS Foundations Benchmark v5.0.0 |
 | [Walkthrough](docs/walkthrough.md) | Why each choice was made, and what the project does not cover |
 
